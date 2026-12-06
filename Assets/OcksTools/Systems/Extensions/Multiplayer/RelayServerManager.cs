@@ -269,4 +269,13 @@ public class RelayServerManager : SingleInstance<RelayServerManager>
         return RandomFunctions.CompareTwoVersions(FileSystem.GameVer, theirversion) == RandomFunctions.CompareState.Equal;
     }
 }
+
+public static class FuckAssExtenstions
+{
+    public static bool IsHostREAL(this NetworkBehaviour n)
+    {
+        return n.IsSpawned && n.OwnerClientId == NetworkManager.ServerClientId;
+    }
+}
+
 #endif

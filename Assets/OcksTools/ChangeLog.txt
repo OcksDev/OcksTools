@@ -29,6 +29,7 @@
   - Added new simple type called TransformReferences, which lets you easily reference  many transforms in the inspector with string names
   - New ShuffleBag class, which is a tetris style randomization thing
   - Added TMPExtensions class, which has some useful extension methods for TextMeshProUGUI to let it fit to text (AI generated)
+  - Added extension method to NetworkBehaviour called IsHostREAL(), which checks if the object is the host (NetworkBehaviour.IsHost lies!)
   - Added new constructor for OXRandom to more easily create+mutate
     - Also added a function to OXRandom, CreateMutatedChild(), that provides a different syntax for doing the same thing
   - Tree: Added Bi-directionality to the nodes as an optional feature
