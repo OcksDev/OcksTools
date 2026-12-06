@@ -39,9 +39,11 @@ public static class Server
     public static OXEvent<OXNetworkRpcData, FixedString64Bytes, string> MessageEvent = new();
     public static OXEvent<FixedString64Bytes> ClientIDSynced = new();
 
+    public static OXEvent ConnectionAttemptStart = new(); // fires before trying to connect
     public static OXEvent Connected = new(); // local client connects to match (host also triggers)
     public static OXEvent Disconnected = new(); // local client disconnects (must be already connected)
     public static OXEvent<string> ConnectionFailed = new(); // Failed to connect, passes a fail reason string
+    public static OXEvent HostAttemptStart = new(); // fires before trying to start a host
     public static OXEvent HostStarted = new(); // fires when local starts as host
     public static OXEvent<FixedString64Bytes> ClientConnected = new(); // when some other client connects, passes their string ID
     public static OXEvent<FixedString64Bytes> ClientDisconnected = new(); // when some other client disconnects, passes their string ID

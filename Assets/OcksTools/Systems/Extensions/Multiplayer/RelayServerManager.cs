@@ -93,6 +93,7 @@ public class RelayServerManager : SingleInstance<RelayServerManager>
 
     private async Task<RelayState> CreateRelay()
     {
+        Server.HostAttemptStart.Invoke();
         try
         {
             //MAX CONNECTIONS IS SET HERE   VERY IMPORTANT
@@ -152,6 +153,7 @@ public class RelayServerManager : SingleInstance<RelayServerManager>
 
     private async Task<RelayState> JoinRelay(string joinC)
     {
+        Server.ConnectionAttemptStart.Invoke();
         try
         {
             JoinAllocation ja = await RelayService.Instance.JoinAllocationAsync(joinC);
