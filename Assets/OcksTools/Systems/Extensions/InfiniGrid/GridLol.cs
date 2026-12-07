@@ -23,7 +23,7 @@ public class GridLol : SingleInstance<GridLol>
     private SpriteRenderer highlighrt;
     public void Update()
     {
-        var z = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        var z = Camera.main.ScreenToWorldPoint(InputManager.MousePosition);
         z /= GeneralScale;
         var zi = new Vector3Int(Mathf.RoundToInt(z.x - ((XPlaceSize - 1) / 2f)), Mathf.RoundToInt(z.y - ((YPlaceSize - 1) / 2f)), LayerPlace);
 

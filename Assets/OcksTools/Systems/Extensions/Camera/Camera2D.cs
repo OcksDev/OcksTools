@@ -37,7 +37,7 @@ public class Camera2D : OXCamera
             }
             else
             {
-                p = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+                p = Camera.main.ScreenToWorldPoint(InputManager.MousePosition);
                 p -= transform.position;
             }
             p /= 5;

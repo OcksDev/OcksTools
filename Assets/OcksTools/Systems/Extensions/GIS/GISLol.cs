@@ -108,7 +108,7 @@ public class GISLol : SingleInstance<GISLol>
         if (UseMouseFollower)
         {
             Mouse_Displayer.item.SetValue(Mouse_Held_Item);
-            var za = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+            var za = Camera.main.ScreenToWorldPoint(InputManager.MousePosition);
             za.z = 0;
             MouseFollower.transform.position = za;
         }

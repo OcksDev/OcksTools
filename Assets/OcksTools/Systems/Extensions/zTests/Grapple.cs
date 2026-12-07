@@ -19,7 +19,7 @@ public class Grapple : MonoBehaviour
     private void FixedUpdate()
     {
         // the vector3 called "b" is the target position, so you just change this to change the swing point
-        var b = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        var b = Camera.main.ScreenToWorldPoint(InputManager.MousePosition);
 
         var a = b - transform.position;
         a *= strength;

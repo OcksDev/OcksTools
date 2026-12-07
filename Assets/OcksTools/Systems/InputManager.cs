@@ -42,7 +42,20 @@ public class InputManager : SingleInstance<InputManager>
             }
         }
     }
-
+    public static bool IsFakeMouse = false;
+    public static Vector3 CurrentFakeMouse = Vector3.zero;
+    public static Vector3 MousePosition => IsFakeMouse && IsControllerLastInput ? CurrentFakeMouse : Input.mousePosition;
+    public static void SetMouseFake(Vector3 pos, Camera c = null)
+    {
+        c = c ?? Camera.main;
+        IsFakeMouse = true;
+        CurrentFakeMouse = c.WorldToScreenPoint(pos);
+    }
+    public static void ClearMouseFake()
+    {
+        IsFakeMouse = false;
+        CurrentFakeMouse = Vector3.zero;
+    }
 
     // Start is called before the first frame update
     private void Start()

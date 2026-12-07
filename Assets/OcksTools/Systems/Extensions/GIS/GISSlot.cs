@@ -739,7 +739,7 @@ public class GISSlot : MonoBehaviour
         //deprecated mouse hovering code, only keeping it incase anyone wants to use it because im like 95% certain its faster than the new method, it just works less well
         var size = 1f;
 
-        var m = Camera.main.ScreenToWorldPoint(Input.mousePosition);
+        var m = Camera.main.ScreenToWorldPoint(InputManager.MousePosition);
         var pos = erect.position;
         if (pos.x - size < m.x && pos.x + size > m.x && pos.y - size < m.y && pos.y + size > m.y)
         {

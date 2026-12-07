@@ -24,6 +24,9 @@
 - UI Handling Improvements
   - New ControllerNav system, which allows for easy controller navigation of UI elements
   - New OXSelectable which allows for cool and awesome selection of UI elements
+- Input Manager Improvements
+  - Added fake mouse positioning for controller navigation
+  - Added a new thing to easily check for the last input being from a controller
 - Misc Changes
   - 3d Depth Outline Shader updated to be screen pixel size agnostic
   - 3d Camera now has seperate mouse/controller sensitivity settings
@@ -37,7 +40,6 @@
   - Added new constructor for OXRandom to more easily create+mutate
     - Also added a function to OXRandom, CreateMutatedChild(), that provides a different syntax for doing the same thing
   - Tree: Added Bi-directionality to the nodes as an optional feature
-  - Input Manager has new thing to easily check for the last input being from a controller
   - Fixed some null reference exceptions for no animations on Notifications
   - Fixed GetOXID() extension method not applying to gameobjects
   - Fixed FPS reader scaling with time.timescale lol

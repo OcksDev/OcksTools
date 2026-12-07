@@ -94,7 +94,7 @@ public class RandomFunctions : SingleInstance<RandomFunctions>
 
     public static Vector3 MousePositon(Camera cam)
     {
-        return cam.ScreenToWorldPoint(Input.mousePosition);
+        return cam.ScreenToWorldPoint(InputManager.MousePosition);
     }
     public static void OpenURLInBrowser(string url)
     {
@@ -302,7 +302,7 @@ public class RandomFunctions : SingleInstance<RandomFunctions>
     private Quaternion Point2D(float offset2)
     {
         //returns the rotation required to make the current gameobject point at the mouse, untested in 3D.
-        Vector3 difference = Camera.main.ScreenToWorldPoint(Input.mousePosition) - transform.position;
+        Vector3 difference = Camera.main.ScreenToWorldPoint(InputManager.MousePosition) - transform.position;
         difference.Normalize();
         float rotation_z = Mathf.Atan2(difference.y, difference.x) * Mathf.Rad2Deg;
         var sex = Quaternion.Euler(0f, 0f, rotation_z + offset2);

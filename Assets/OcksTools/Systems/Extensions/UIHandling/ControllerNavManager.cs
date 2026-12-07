@@ -26,11 +26,14 @@ public class ControllerNavManager : SingleInstance<ControllerNavManager>
         var dir_x = InputManager.GetAxis(InputManager.InputAxis.ControllerRightLeft);
         var dir_y = InputManager.GetAxis(InputManager.InputAxis.ControllerUpDown);
         var p = new Vector2(dir_x, dir_y);
-        if (cur_time > 0) cur_time -= Time.unscaledDeltaTime;
+        if (cur_time > 0)
+        {
+            currentInputDelay = currentInputDelay.Lerp(FastInputDelay, RampInputDelayAmp.TimeStableLerp(Time.unscaledDeltaTime));
+            cur_time -= Time.unscaledDeltaTime;
+        }
         if (p.sqrMagnitude > 0.1f && cur_time <= 0)
         {
             cur_time = currentInputDelay / p.magnitude;
-            currentInputDelay = currentInputDelay.LerpT(FastInputDelay, RampInputDelayAmp);
             var b = CurrentNav;
             if (Mathf.Abs(dir_x) > Mathf.Abs(dir_y))
             {
@@ -46,7 +49,7 @@ public class ControllerNavManager : SingleInstance<ControllerNavManager>
                 if (CurrentNav != null) CurrentNav.Select();
             }
         }
-        else
+        else if (p.sqrMagnitude <= 0.1f)
         {
             cur_time = -1;
             currentInputDelay = StartInputDelay;
