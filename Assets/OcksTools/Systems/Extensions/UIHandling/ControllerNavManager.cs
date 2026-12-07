@@ -1,8 +1,11 @@
 using System.Collections.Generic;
 using UnityEngine;
-
 public class ControllerNavManager : SingleInstance<ControllerNavManager>
 {
+    public float StartInputDelay = 0.5f;
+    public float FastInputDelay = 0.05f;
+    public float RampInputDelayAmp = 0.05f;
+    [HideInInspector]
     public List<ControllerNav> CurrentNavs;
     public ControllerNav CurrentNav;
     public enum NavDirection
@@ -12,6 +15,45 @@ public class ControllerNavManager : SingleInstance<ControllerNavManager>
         Left,
         Right
     }
+    private void Start()
+    {
+        currentInputDelay = StartInputDelay;
+    }
+    private float currentInputDelay;
+    private float cur_time = -1;
+    private void Update()
+    {
+        var dir_x = InputManager.GetAxis(InputManager.InputAxis.ControllerRightLeft);
+        var dir_y = InputManager.GetAxis(InputManager.InputAxis.ControllerUpDown);
+        var p = new Vector2(dir_x, dir_y);
+        if (cur_time > 0) cur_time -= Time.unscaledDeltaTime;
+        if (p.sqrMagnitude > 0.1f && cur_time <= 0)
+        {
+            cur_time = currentInputDelay / p.magnitude;
+            currentInputDelay = currentInputDelay.LerpT(FastInputDelay, RampInputDelayAmp);
+            var b = CurrentNav;
+            if (Mathf.Abs(dir_x) > Mathf.Abs(dir_y))
+            {
+                SetNav(dir_x > 0 ? NavDirection.Right : NavDirection.Left);
+            }
+            else
+            {
+                SetNav(dir_y > 0 ? NavDirection.Up : NavDirection.Down);
+            }
+            if (CurrentNav != b)
+            {
+                if (b != null) b.Deselect();
+                if (CurrentNav != null) CurrentNav.Select();
+            }
+        }
+        else
+        {
+            cur_time = -1;
+            currentInputDelay = StartInputDelay;
+        }
+    }
+
+
     public NavDirection Reverse(NavDirection d)
     {
         switch (d)
@@ -48,7 +90,6 @@ public class ControllerNavManager : SingleInstance<ControllerNavManager>
         }
         var p = CurrentNav.transform.position;
         var r = Quaternion.Inverse(CurrentNav.transform.rotation);
-        float distance = float.MaxValue;
         Vector2 dir = direction switch
         {
             NavDirection.Up => Vector2.up,
@@ -59,9 +100,9 @@ public class ControllerNavManager : SingleInstance<ControllerNavManager>
 
         const float SideWeight = 2f;
 
-        ControllerNav best = null;      // inside the ~45 degree cone of the input
+        ControllerNav best = null;
         float bestScore = float.MaxValue;
-        ControllerNav fallback = null;  // anywhere in the half-plane, used if the cone is empty
+        ControllerNav fallback = null;
         float fallbackScore = float.MaxValue;
 
         foreach (var n in CurrentNavs)
@@ -88,7 +129,6 @@ public class ControllerNavManager : SingleInstance<ControllerNavManager>
             }
         }
 
-        // Prefer something in the cone, then anything in that direction, otherwise stay put
         if (best != null) CurrentNav = best;
         else if (fallback != null) CurrentNav = fallback;
     }

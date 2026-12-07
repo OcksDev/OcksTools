@@ -21,6 +21,9 @@
   - Keyframes: Added playback speed attribute
   - OXLerp: Added speed attribute
   - Renamed OXAnimator to OXUnityAnimator for better clarity
+- UI Handling Improvements
+  - New ControllerNav system, which allows for easy controller navigation of UI elements
+  - New OXSelectable which allows for cool and awesome selection of UI elements
 - Misc Changes
   - 3d Depth Outline Shader updated to be screen pixel size agnostic
   - 3d Camera now has seperate mouse/controller sensitivity settings

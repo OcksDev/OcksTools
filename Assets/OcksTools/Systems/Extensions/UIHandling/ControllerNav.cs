@@ -2,7 +2,7 @@ using NaughtyAttributes;
 using System.Collections.Generic;
 using UnityEngine;
 
-public class ControllerNav : MonoBehaviour
+public class ControllerNav : OXSelectable
 {
     public bool Automatic = true;
     [HideIf("Automatic")]
