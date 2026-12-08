@@ -30,8 +30,25 @@ public static class GlobalEvent
     }
 }
 
-public abstract class _OXEventBase<T, T2>
+/// <summary>Non-generic markers so the inspector drawers can target every OXEvent / layered OXEvent.</summary>
+[Serializable]
+public abstract class OXEventMarker { }
+
+[Serializable]
+public abstract class OXEventLayeredMarker { }
+
+[Serializable]
+public abstract class _OXEventBase<T, T2> : OXEventMarker, UnityEngine.ISerializationCallbackReceiver
 {
+    // Key under which the inspector-assigned listeners are stored in StoredMethods.
+    public const string InspectorKey = "__inspector";
+
+    // Concrete events override this to put their inspector listeners into StoredMethods.
+    protected virtual void RegisterInspector() { }
+    public void RegisterInspectorListeners() => RegisterInspector();
+    void UnityEngine.ISerializationCallbackReceiver.OnBeforeSerialize() { }
+    void UnityEngine.ISerializationCallbackReceiver.OnAfterDeserialize() => RegisterInspector();
+
     public Dictionary<string, T2> StoredMethods = new Dictionary<string, T2>();
     protected List<string> killme = new List<string>();
     public void Append(string name, T2 method) => StoredMethods.AddOrUpdate(name, method);
@@ -56,8 +73,13 @@ public abstract class _OXEventBase<T, T2>
     }
 }
 
+[Serializable]
 public class OXEvent : _OXEventBase<Action, Func<bool>>
 {
+    [UnityEngine.SerializeField] private UnityEngine.Events.UnityEvent inspectorEvent = new UnityEngine.Events.UnityEvent();
+    protected override void RegisterInspector() =>
+        StoredMethods[InspectorKey] = () => { inspectorEvent.Invoke(); return false; };
+
     public void Invoke()
     {
         killme.Clear();
@@ -87,8 +109,13 @@ public class OXEvent : _OXEventBase<Action, Func<bool>>
         return hit;
     }
 }
+[Serializable]
 public class OXEvent<T> : _OXEventBase<Action<T>, Func<T, bool>>
 {
+    [UnityEngine.SerializeField] private UnityEngine.Events.UnityEvent<T> inspectorEvent = new UnityEngine.Events.UnityEvent<T>();
+    protected override void RegisterInspector() =>
+        StoredMethods[InspectorKey] = a => { inspectorEvent.Invoke(a); return false; };
+
     public static bool SuccessfulHit = false;
     public void Invoke(T t)
     {
@@ -119,8 +146,13 @@ public class OXEvent<T> : _OXEventBase<Action<T>, Func<T, bool>>
         return hit;
     }
 }
+[Serializable]
 public class OXEvent<T, T2> : _OXEventBase<Action<T, T2>, Func<T, T2, bool>>
 {
+    [UnityEngine.SerializeField] private UnityEngine.Events.UnityEvent<T, T2> inspectorEvent = new UnityEngine.Events.UnityEvent<T, T2>();
+    protected override void RegisterInspector() =>
+        StoredMethods[InspectorKey] = (a, b) => { inspectorEvent.Invoke(a, b); return false; };
+
     public static bool SuccessfulHit = false;
     public void Invoke(T t, T2 t2)
     {
@@ -151,8 +183,13 @@ public class OXEvent<T, T2> : _OXEventBase<Action<T, T2>, Func<T, T2, bool>>
         return hit;
     }
 }
+[Serializable]
 public class OXEvent<T, T2, T3> : _OXEventBase<Action<T, T2, T3>, Func<T, T2, T3, bool>>
 {
+    [UnityEngine.SerializeField] private UnityEngine.Events.UnityEvent<T, T2, T3> inspectorEvent = new UnityEngine.Events.UnityEvent<T, T2, T3>();
+    protected override void RegisterInspector() =>
+        StoredMethods[InspectorKey] = (a, b, c) => { inspectorEvent.Invoke(a, b, c); return false; };
+
     public static bool SuccessfulHit = false;
     public void Invoke(T t, T2 t2, T3 t3)
     {
@@ -183,8 +220,13 @@ public class OXEvent<T, T2, T3> : _OXEventBase<Action<T, T2, T3>, Func<T, T2, T3
         return hit;
     }
 }
+[Serializable]
 public class OXEvent<T, T2, T3, T4> : _OXEventBase<Action<T, T2, T3, T4>, Func<T, T2, T3, T4, bool>>
 {
+    [UnityEngine.SerializeField] private UnityEngine.Events.UnityEvent<T, T2, T3, T4> inspectorEvent = new UnityEngine.Events.UnityEvent<T, T2, T3, T4>();
+    protected override void RegisterInspector() =>
+        StoredMethods[InspectorKey] = (a, b, c, d) => { inspectorEvent.Invoke(a, b, c, d); return false; };
+
     public static bool SuccessfulHit = false;
     public void Invoke(T t, T2 t2, T3 t3, T4 t4)
     {
@@ -260,9 +302,45 @@ public class AddToEvent : Attribute
     }
 }
 
-public class _OXEventLayeredBase<T, T2, T3> where T : _OXEventBase<T2, T3>, new()
+[Serializable]
+public class _OXEventLayeredBase<T, T2, T3> : OXEventLayeredMarker, UnityEngine.ISerializationCallbackReceiver
+    where T : _OXEventBase<T2, T3>, new()
 {
-    public List<MRef<int, T>> StoredEvents = new List<MRef<int, T>>();
+    [NonSerialized] public List<MRef<int, T>> StoredEvents = new List<MRef<int, T>>();
+
+    // ---- Inspector support: layers (with their listeners) assigned in the inspector ----
+    [Serializable]
+    public class InspectorLayer
+    {
+        public int layer;
+        public T events = new T();
+    }
+
+    [UnityEngine.SerializeField] private List<InspectorLayer> inspectorLayers = new List<InspectorLayer>();
+
+    void UnityEngine.ISerializationCallbackReceiver.OnBeforeSerialize() { }
+    void UnityEngine.ISerializationCallbackReceiver.OnAfterDeserialize()
+    {
+        // Remove previously registered inspector listeners (code-added ones are untouched)...
+        var stale = new List<string>();
+        foreach (var e in StoredEvents)
+        {
+            stale.Clear();
+            foreach (var k in e.b.StoredMethods.Keys)
+                if (k.StartsWith(_OXEventBase<T2, T3>.InspectorKey)) stale.Add(k);
+            foreach (var k in stale) e.b.StoredMethods.Remove(k);
+        }
+
+        // ...then add the inspector ones into the matching layer's dictionary.
+        for (int i = 0; i < inspectorLayers.Count; i++)
+        {
+            var il = inspectorLayers[i];
+            if (il == null || il.events == null) continue;
+            il.events.RegisterInspectorListeners();
+            if (il.events.StoredMethods.TryGetValue(_OXEventBase<T2, T3>.InspectorKey, out var method))
+                GetOrCreateLayer(il.layer).StoredMethods[_OXEventBase<T2, T3>.InspectorKey + "_L" + i] = method;
+        }
+    }
 
     // Finds the event bucket for a given layer, creating and inserting it
     // in sorted order if it doesn't exist yet.
@@ -312,6 +390,7 @@ public class _OXEventLayeredBase<T, T2, T3> where T : _OXEventBase<T2, T3>, new(
     }
 }
 
+[Serializable]
 public class OXEventLayered : _OXEventLayeredBase<OXEvent, Action, Func<bool>>
 {
     public void Invoke()
@@ -323,6 +402,7 @@ public class OXEventLayered : _OXEventLayeredBase<OXEvent, Action, Func<bool>>
     }
 }
 
+[Serializable]
 public class OXEventLayered<T> : _OXEventLayeredBase<OXEvent<T>, Action<T>, Func<T, bool>>
 {
     public void Invoke(T t)
@@ -334,6 +414,7 @@ public class OXEventLayered<T> : _OXEventLayeredBase<OXEvent<T>, Action<T>, Func
     }
 }
 
+[Serializable]
 public class OXEventLayered<T, T2> : _OXEventLayeredBase<OXEvent<T, T2>, Action<T, T2>, Func<T, T2, bool>>
 {
     public void Invoke(T t, T2 t2)
@@ -345,6 +426,7 @@ public class OXEventLayered<T, T2> : _OXEventLayeredBase<OXEvent<T, T2>, Action<
     }
 }
 
+[Serializable]
 public class OXEventLayered<T, T2, T3> : _OXEventLayeredBase<OXEvent<T, T2, T3>, Action<T, T2, T3>, Func<T, T2, T3, bool>>
 {
     public void Invoke(T t, T2 t2, T3 t3)
@@ -356,6 +438,7 @@ public class OXEventLayered<T, T2, T3> : _OXEventLayeredBase<OXEvent<T, T2, T3>,
     }
 }
 
+[Serializable]
 public class OXEventLayered<T, T2, T3, T4> : _OXEventLayeredBase<OXEvent<T, T2, T3, T4>, Action<T, T2, T3, T4>, Func<T, T2, T3, T4, bool>>
 {
     public void Invoke(T t, T2 t2, T3 t3, T4 t4)

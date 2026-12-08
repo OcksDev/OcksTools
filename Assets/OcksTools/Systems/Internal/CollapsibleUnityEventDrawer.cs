@@ -149,14 +149,30 @@ public class CollapsibleUnityEventDrawer : PropertyDrawer
     private void DrawHeaderContent(Rect rect, SerializedProperty property, GUIContent label)
     {
         rect.xMin += ArrowIndent;
-
         int count = GetListenerCount(property);
+
+        // Custom header (used by the layered OXEvent drawer): just an arrow, then whatever the caller draws.
+        if (HeaderContent != null)
+        {
+            var arrow = new Rect(rect.x, rect.y, 14f, rect.height);
+            EditorGUI.BeginProperty(arrow, label, property);
+            property.isExpanded = EditorGUI.Foldout(arrow, property.isExpanded, GUIContent.none, true);
+            EditorGUI.EndProperty();
+
+            rect.xMin += 16f;
+            HeaderContent(rect, count);
+            return;
+        }
+
         var headerLabel = new GUIContent($"{label.text} ({GetSignature()})  [{count}]", label.tooltip);
 
         EditorGUI.BeginProperty(rect, label, property);
         property.isExpanded = EditorGUI.Foldout(rect, property.isExpanded, headerLabel, true);
         EditorGUI.EndProperty();
     }
+
+    /// <summary>Replaces the header title. Receives the rect after the arrow and the listener count. Set before OnGUI.</summary>
+    public Action<Rect, int> HeaderContent;
 
     #endregion
 

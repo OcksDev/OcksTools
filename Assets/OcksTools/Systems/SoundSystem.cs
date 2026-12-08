@@ -25,8 +25,9 @@ public class SoundSystem : SingleInstance<SoundSystem>
     {
         SpamProtection.Clear();
     }
-
+    [HideInInspector]
     public OXEvent<OXSound> SoundMod = new();
+    [HideInInspector]
     public OXEvent SoundDictCompile = new();
 
     public override void Awake2()

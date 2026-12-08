@@ -6,6 +6,7 @@ using UnityEngine;
 public class SpawnSystem : SingleInstance<SpawnSystem>
 {
     public CompileableDictionary<Pool> Spawnables = new();
+    [HideInInspector]
     public OXEvent CompileSpawnDict = new OXEvent();
     public static Dictionary<string, Action<SpawnData>> SpawnFunctions = new();
     public static Action<string> SpawnShareMethod;
