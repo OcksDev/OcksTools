@@ -109,7 +109,7 @@ public class OXEventLayeredDrawer : PropertyDrawer
             HeaderStyle.Draw(bar, false, false, false, false);
 
         var inner = new Rect(bar.x + ListPadding, bar.y, bar.width - ListPadding * 2f, bar.height);
-        var addRect = new Rect(inner.xMax - 76f, inner.y + 1f, 76f, inner.height - 2f);
+        var addRect = new Rect(inner.xMax - 78f, inner.y + 2f, 76f, inner.height - 5f);
         var foldRect = new Rect(inner.x + ArrowIndent, inner.y, inner.width - ArrowIndent - 80f, inner.height);
 
         property.isExpanded = EditorGUI.Foldout(foldRect, property.isExpanded,
@@ -162,7 +162,7 @@ public class OXEventLayeredDrawer : PropertyDrawer
             // Header of each layer: [arrow] [Layer input] [count]  ...  [-]
             drawer.HeaderContent = (r, count) =>
             {
-                var removeRect = new Rect(r.xMax - 92f, r.y + 1f, 92f, r.height - 2f);
+                var removeRect = new Rect(r.xMax - 94f, r.y + 2f, 92f, r.height - 5f);
                 var layerRect = new Rect(r.x, r.y, 96f, r.height);
                 var countRect = new Rect(layerRect.xMax + 6f, r.y, 60f, r.height);
 
