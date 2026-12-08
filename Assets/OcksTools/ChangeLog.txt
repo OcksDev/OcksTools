@@ -24,6 +24,8 @@
 - UI Handling Improvements
   - New ControllerNav system, which allows for easy controller navigation of UI elements
   - New OXSelectable which allows for cool and awesome selection of UI elements
+  - Added new simple type called TransformReferences, which lets you easily reference many transforms in the inspector with string names
+  - Added TMPExtensions class, which has some useful extension methods for TextMeshProUGUI to let it fit to text (AI generated)
 - Input Manager Improvements
   - Added fake mouse positioning for controller navigation
   - Added a new thing to easily check for the last input being from a controller
@@ -32,9 +34,9 @@
   - 3d Camera now has seperate mouse/controller sensitivity settings
   - 2d Camera now supports controller input for the "follow mouse" offset
   - Added Console method attribute called ConsoleCommand, which lets you easily define console commands without having to manually add them to the command tree
-  - Added new simple type called TransformReferences, which lets you easily reference  many transforms in the inspector with string names
   - New ShuffleBag class, which is a tetris style randomization thing
-  - Added TMPExtensions class, which has some useful extension methods for TextMeshProUGUI to let it fit to text (AI generated)
+  - Added custom inspector for UnityEvent to make it collapsible and compacted (slop)
+  - Added custom inspector for OXEvent and OXEventLayered to make them easier to use, matches UnityEvent style (slop)
   - Added extension method to NetworkBehaviour called IsHostREAL(), which checks if the object is the host (NetworkBehaviour.IsHost lies!)
   - Added two more events for multiplayer that fire when initially attempting to connect or host, before the connection is actually made
   - Added new constructor for OXRandom to more easily create+mutate

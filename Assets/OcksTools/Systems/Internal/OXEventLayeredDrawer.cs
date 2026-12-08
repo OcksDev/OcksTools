@@ -1,6 +1,5 @@
 #if UNITY_EDITOR
 
-using System;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
@@ -15,6 +14,15 @@ using UnityEngine;
 public class OXEventLayeredDrawer : PropertyDrawer
 {
     private const string ListName = "inspectorLayers";
+
+    // ---- Easy tweaks ----
+    // Font size of the "Add Layer" / "Remove Layer" button text.
+    private const int ButtonFontSize = 11;
+    // Height of those buttons in pixels (they are centered vertically in the header bar).
+    private const float ButtonHeight = 16f;
+    // Button widths in pixels.
+    private const float AddButtonWidth = 76f;
+    private const float RemoveButtonWidth = 92f;
 
     // Match CollapsibleUnityEventDrawer.
     private const float ListPadding = 6f;
@@ -36,6 +44,34 @@ public class OXEventLayeredDrawer : PropertyDrawer
     private static GUIStyle HeaderStyle => GUI.skin.FindStyle("RL Header") ?? EditorStyles.helpBox;
     private const float EmptyHeight = 26f;
     private static GUIStyle BodyStyle => GUI.skin.FindStyle("RL Background") ?? EditorStyles.helpBox;
+
+    // miniButton has a fixed height that ignores the rect we give it (which made it sit low and clip
+    // the bar's bottom edge). This copy honours the rect, so buttons can be centered in the bar.
+    private static GUIStyle _buttonStyle;
+    private static GUIStyle ButtonStyle
+    {
+        get
+        {
+            if (_buttonStyle == null)
+            {
+                _buttonStyle = new GUIStyle(EditorStyles.miniButton)
+                {
+                    fixedHeight = 0f,
+                    alignment = TextAnchor.MiddleCenter,
+                    fontSize = ButtonFontSize,
+                    padding = new RectOffset(4, 4, 0, 0)
+                };
+            }
+            return _buttonStyle;
+        }
+    }
+
+    // A button of the given width, right-aligned and vertically centered inside a header rect.
+    private static Rect HeaderButtonRect(Rect r, float width)
+    {
+        float h = Mathf.Min(ButtonHeight, r.height);
+        return new Rect(r.xMax - width - 2f, r.y + (r.height - h) * 0.5f, width, h);
+    }
 
     private OXEventDrawer _eventDrawer;
 
@@ -109,13 +145,13 @@ public class OXEventLayeredDrawer : PropertyDrawer
             HeaderStyle.Draw(bar, false, false, false, false);
 
         var inner = new Rect(bar.x + ListPadding, bar.y, bar.width - ListPadding * 2f, bar.height);
-        var addRect = new Rect(inner.xMax - 78f, inner.y + 2f, 76f, inner.height - 5f);
-        var foldRect = new Rect(inner.x + ArrowIndent, inner.y, inner.width - ArrowIndent - 80f, inner.height);
+        var addRect = HeaderButtonRect(inner, AddButtonWidth);
+        var foldRect = new Rect(inner.x + ArrowIndent, inner.y, inner.width - ArrowIndent - AddButtonWidth - 4f, inner.height);
 
         property.isExpanded = EditorGUI.Foldout(foldRect, property.isExpanded,
             new GUIContent($"{label.text} (layered)  [{list.arraySize}]", label.tooltip), true);
 
-        if (GUI.Button(addRect, "Add Layer", EditorStyles.miniButton))
+        if (GUI.Button(addRect, "Add Layer", ButtonStyle))
         {
             int next = 0;
             for (int i = 0; i < list.arraySize; i++)
@@ -162,7 +198,7 @@ public class OXEventLayeredDrawer : PropertyDrawer
             // Header of each layer: [arrow] [Layer input] [count]  ...  [-]
             drawer.HeaderContent = (r, count) =>
             {
-                var removeRect = new Rect(r.xMax - 94f, r.y + 2f, 92f, r.height - 5f);
+                var removeRect = HeaderButtonRect(r, RemoveButtonWidth);
                 var layerRect = new Rect(r.x, r.y, 96f, r.height);
                 var countRect = new Rect(layerRect.xMax + 6f, r.y, 60f, r.height);
 
@@ -173,7 +209,7 @@ public class OXEventLayeredDrawer : PropertyDrawer
 
                 EditorGUI.LabelField(countRect, $"[{count}]");
 
-                if (GUI.Button(removeRect, "Remove Layer", EditorStyles.miniButton)) remove = index;
+                if (GUI.Button(removeRect, "Remove Layer", ButtonStyle)) remove = index;
             };
 
             float eh = drawer.GetPropertyHeight(evProp, EventLabel);
