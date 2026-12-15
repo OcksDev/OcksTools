@@ -30,7 +30,7 @@
   - Added fake mouse positioning for controller navigation
   - Added a new thing to easily check for the last input being from a controller
 - Misc Changes
-  - 3d Depth Outline Shader updated to be screen pixel size agnostic
+  - 3d Depth Outline Shader updated to match Beyond Light standard
   - 3d Camera now has seperate mouse/controller sensitivity settings
   - 2d Camera now supports controller input for the "follow mouse" offset
   - Added Console method attribute called ConsoleCommand, which lets you easily define console commands without having to manually add them to the command tree
