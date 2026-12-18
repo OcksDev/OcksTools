@@ -1,4 +1,5 @@
 using NaughtyAttributes;
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -23,8 +24,22 @@ public class ControllerNav : OXSelectable
     }
     private void OnEnable()
     {
+        if (ControllerNavManager.Instance != null)
+        {
+            ControllerNavManager.Instance.CurrentNavs.Add(this);
+        }
+        else
+        {
+            StartCoroutine(Wait());
+        }
+    }
+
+    public IEnumerator Wait()
+    {
+        yield return new WaitUntil(() => ControllerNavManager.Instance != null);
         ControllerNavManager.Instance.CurrentNavs.Add(this);
     }
+
     private void OnDisable()
     {
         ControllerNavManager.Instance.CurrentNavs.Remove(this);
