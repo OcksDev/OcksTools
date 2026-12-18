@@ -136,3 +136,4 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 41358cab00db28b4d85753103e7d7434, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::TestControllerSex
+  anim: {fileID: 11400000, guid: 9e16537f8d23c734eb1a0b99a7fffc23, type: 2}

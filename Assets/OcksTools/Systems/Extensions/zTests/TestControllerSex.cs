@@ -3,9 +3,11 @@ using UnityEngine.UI;
 
 public class TestControllerSex : MonoBehaviour
 {
+    public OXKeyframeAnimation anim;
     public void AAA_Select()
     {
         var a = GetComponent<Image>();
+        anim.Play(gameObject);
         a.color = Color.red;
     }
     public void AAA_Deselect()
