@@ -29,6 +29,7 @@
 - Input Manager Improvements
   - Added fake mouse positioning for controller navigation
   - Added a new thing to easily check for the last input being from a controller
+  - Fixed controller trigger bug when holding both at the same time 
 - Misc Changes
   - 3d Depth Outline Shader updated to match Beyond Light standard
   - 3d Camera now has seperate mouse/controller sensitivity settings
