@@ -625,19 +625,20 @@ public class InputManager : SingleInstance<InputManager>
         return value > threshold ? 1 << bit : 0;
     }
 
-    // Recomputes the virtual key state at most once per frame (3 axis reads total).
+    // Recomputes the virtual key state at most once per frame (4 axis reads total).
     private static void RefreshVirtualKeys()
     {
         int frame = Time.frameCount;
         if (vFrame == frame) return;
         vFrame = frame;
 
-        float trig = Joy(0, 3); // shared trigger axis: LT = negative, RT = positive (matches GetAxis)
+        float lt = Joy(0, 9);   // separate trigger axes (Windows XInput), so holding both works
+        float rt = Joy(0, 10);  // axis 3 is LT and RT combined: they cancel each other out
         float dx = Joy(0, 6);   // d-pad X, right = +
         float dy = Joy(0, 7);   // d-pad Y, up = +
 
         int prev = vHeld;
-        int now = VBit(-trig, 0, prev) | VBit(trig, 1, prev)
+        int now = VBit(lt, 0, prev) | VBit(rt, 1, prev)
                 | VBit(dy, 2, prev) | VBit(-dy, 3, prev)
                 | VBit(-dx, 4, prev) | VBit(dx, 5, prev);
 
@@ -712,8 +713,8 @@ public class InputManager : SingleInstance<InputManager>
             case InputAxis.MouseXRaw: return Input.GetAxisRaw("Mouse X");
             case InputAxis.MouseYRaw: return Input.GetAxisRaw("Mouse Y");
             case InputAxis.MouseWheelRaw: return Input.GetAxisRaw("Mouse ScrollWheel");
-            case InputAxis.ControllerLT: return Mathf.Clamp01(-Joy(controller, 3));
-            case InputAxis.ControllerRT: return Mathf.Clamp01(Joy(controller, 3));
+            case InputAxis.ControllerLT: return Mathf.Clamp01(Joy(controller, 9));
+            case InputAxis.ControllerRT: return Mathf.Clamp01(Joy(controller, 10));
             case InputAxis.ControllerPlusRightLeft: return Joy(controller, 6);    // d-pad X
             case InputAxis.ControllerPlusUpDown: return Joy(controller, 7);       // d-pad Y
             case InputAxis.ControllerRightLeftOther: return Joy(controller, 4);   // right stick X
